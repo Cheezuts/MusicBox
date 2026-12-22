@@ -1845,7 +1845,21 @@ input[type='range']::-moz-range-thumb {
   }
 }
 @media (min-width: 1000px) {
-  .card {
-    width: 128px;
+  .card,
+  .new-card {
+    width: 124px;
+    min-height: 0;
+  }
+  .card .icon-btn {
+    height: 32px;
+  }
+  .card-main {
+    padding: 7px 10px 6px;
+  }
+  .card-main .preview {
+    height: 22px;
+  }
+  .card-main small {
+    display: none;
   }
 }

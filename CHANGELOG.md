@@ -5,6 +5,12 @@ Toutes les modifications notables de ce projet seront documentées dans ce fichi
 Le format est basé sur [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 et ce projet adhère au [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Corrigé
+- Reprendre après une pause dans un bloc répété garde la répétition en cours
+- Sur ordinateur, cartes de blocs plus compactes : cinq blocs visibles sans défiler en 1440 × 900
+
 ## [2.0.0] - 2026-12-22
 
 ### Ajouté

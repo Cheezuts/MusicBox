@@ -13,6 +13,7 @@ export interface Position {
 }
 
 interface Slice extends Position {
+  segmentIndex: number;
   time: number;
   secondsPerTick: number;
 }
@@ -36,6 +37,8 @@ export class Player {
   private time = 0;
   private tick = 0;
   private segmentIndex = 0;
+  /** Bloc du morceau et répétition où reprendre : reste juste si le morceau change pendant la pause. */
+  private pausedAt = { itemId: '', repetition: 0 };
   private current: Segment | null = null;
   private endsAt: number | null = null;
   private slices: Slice[] = [];
@@ -55,7 +58,7 @@ export class Player {
     if (this.status === 'playing') return;
     const { project, ui, prefs } = this.store.state;
     const { context, machine } = getEngine(project);
-    if (this.status === 'stopped') this.segmentIndex = this.songStart();
+    this.segmentIndex = this.status === 'paused' ? this.resumeIndex() : this.songStart();
     this.current = this.resolveSegment();
     if (!this.current) return;
     this.tick = Math.min(ui.cursorTick, blockTicks(this.current.block) - 1);
@@ -77,12 +80,11 @@ export class Player {
   pause(): void {
     if (this.status !== 'playing') return;
     const position = this.position();
+    const heardIndex = this.slices[0]?.segmentIndex ?? 0;
     this.halt();
     if (position) {
-      this.segmentIndex = Math.max(
-        0,
-        this.segments().findIndex((segment) => segment.itemId === position.itemId),
-      );
+      const first = this.segments().findIndex((segment) => segment.itemId === position.itemId);
+      this.pausedAt = { itemId: position.itemId, repetition: Math.max(0, heardIndex - first) };
       this.store.setUi({ cursorTick: Math.floor(position.tick), blockId: position.blockId });
     }
     this.setStatus('paused');
@@ -132,6 +134,15 @@ export class Player {
       0,
       this.segments().findIndex((segment) => segment.itemId === songItemId),
     );
+  }
+
+  private resumeIndex(): number {
+    const { itemId, repetition } = this.pausedAt;
+    const segments = this.segments();
+    const first = segments.findIndex((segment) => segment.itemId === itemId);
+    if (first < 0) return 0;
+    const count = segments.filter((segment) => segment.itemId === itemId).length;
+    return first + Math.min(repetition, count - 1);
   }
 
   private resolveSegment(): Segment | null {
@@ -200,7 +211,14 @@ export class Player {
         const beat = Math.ceil(this.tick / PPQ);
         if (beat * PPQ < end) machine.click(timeAt(beat * PPQ), beat % block.beats === 0);
       }
-      this.slices.push({ blockId: block.id, itemId, tick: this.tick, time: this.time, secondsPerTick });
+      this.slices.push({
+        segmentIndex: this.segmentIndex,
+        blockId: block.id,
+        itemId,
+        tick: this.tick,
+        time: this.time,
+        secondsPerTick,
+      });
       this.time = timeAt(end);
       this.tick = end;
     }
