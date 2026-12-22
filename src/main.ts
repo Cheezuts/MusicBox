@@ -1,3 +1,4 @@
+import { loadAcoustic } from './audio/acoustic.ts';
 import { syncEngine } from './audio/engine.ts';
 import { Player } from './audio/player.ts';
 import { demoProject } from './core/project.ts';
@@ -166,6 +167,7 @@ async function main(): Promise<void> {
     transport.element.querySelector<HTMLButtonElement>('.play')!.click(),
   );
 
+  loadAcoustic().catch(() => toast('Sons acoustiques indisponibles : le kit Studio les remplace.'));
   if (!tourSeen()) startTour(store);
   if ('serviceWorker' in navigator && location.protocol === 'https:')
     void navigator.serviceWorker.register('sw.js');

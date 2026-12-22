@@ -12,7 +12,7 @@
 - **Nuances** : accent, ghost note, flam, roulement, swing réglable par bloc.
 - **Batterie virtuelle** : jeu multi-touch, enregistrement en direct calé sur la grille, éléments à glisser sur la grille.
 - **Blocs et morceau** : 1 à 8 mesures, clonage d'un bloc, d'une mesure ou d'une sélection, réorganisation par glisser-déposer, répétitions.
-- **Sons** : 5 kits synthétisés, réglages par élément, import de WAV/MP3. Un son se change partout, ou seulement dans un bloc.
+- **Sons** : un kit acoustique enregistré (3 forces de frappe, prises alternées) et 5 kits synthétisés, réglages par élément, import de WAV/MP3. Un son se change partout, ou seulement dans un bloc.
 - **Lecture** : boucle, métronome, décompte, tempo au toucher ; écran maintenu allumé.
 - **Projets** : enregistrement automatique sur l'appareil ; export WAV, MIDI et `.musicbox`.
 - **Installable** et utilisable hors connexion une fois servie en HTTPS.
@@ -44,7 +44,13 @@ tests/       tests du cœur et de la synthèse
 
 Les positions sont en ticks (480 par noire) et le projet est immuable : chaque modification crée une nouvelle version, ce qui rend l'annulation triviale.
 
+### Kit acoustique
+
+`samples.js` est généré par `node scripts/build-samples.mjs <dossier-de-cache>` (ffmpeg requis) à partir de [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums), de Versilian Studios et Karoryfer Samples, en CC0 1.0 (domaine public).
+
 ## 🚧 Limites connues
+
+- Kit acoustique : tom médium, tom basse et splash sont dérivés d'autres prises, l'enregistrement n'en contient pas.
 
 - Les **VST** ne peuvent pas être chargés par un navigateur : exportez vos sons en WAV ou MP3 puis importez-les.
 - La métrique est en noires (2/4 à 7/4).

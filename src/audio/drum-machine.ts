@@ -1,5 +1,6 @@
 import { DRUMS } from '../core/drums.ts';
 import type { DrumId, KitId, Project, Sample } from '../core/types.ts';
+import { acousticTake, decodeBase64, loadAcoustic } from './acoustic.ts';
 import { renderDrum } from './synth.ts';
 
 export interface Strike {
@@ -18,11 +19,11 @@ interface Playing {
   gain: GainNode;
 }
 
-function decodeBase64(data: string): ArrayBuffer {
-  const binary = atob(data);
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-  return bytes.buffer;
+interface Sound {
+  buffer: AudioBuffer;
+  rate: number;
+  gain: number;
+  cut: number;
 }
 
 /** Joue des frappes sur n'importe quel contexte audio : lecture en direct comme rendu hors ligne. */
@@ -64,6 +65,7 @@ export class DrumMachine {
   /** Décode les sons importés du projet ; renvoie les éléments dont le fichier est illisible. */
   async loadSamples(): Promise<DrumId[]> {
     const failed: DrumId[] = [];
+    if (this.usesAcoustic()) await loadAcoustic().catch(() => undefined);
     await Promise.all(
       DRUMS.map(async ({ id }) => {
         const sample = this.project.sounds[id].sample;
@@ -71,6 +73,13 @@ export class DrumMachine {
       }),
     );
     return failed;
+  }
+
+  private usesAcoustic(): boolean {
+    const { kit, blocks } = this.project;
+    return (
+      kit === 'acoustic' || blocks.some((block) => block.tracks.some((track) => track.kit === 'acoustic'))
+    );
   }
 
   async canPlay(sample: Sample): Promise<boolean> {
@@ -127,11 +136,17 @@ export class DrumMachine {
     };
   }
 
-  private bufferFor(drum: DrumId, kit: KitId | null): AudioBuffer {
+  private soundFor(drum: DrumId, velocity: number, kit: KitId | null): Sound {
     const sample = this.project.sounds[drum].sample;
     const imported = kit === null && sample ? this.samples.get(sample.data) : undefined;
-    if (imported) return imported;
-    const kitId = kit ?? this.project.kit;
+    if (imported) return { buffer: imported, rate: 1, gain: 1, cut: 0 };
+    const chosen = kit ?? this.project.kit;
+    if (chosen === 'acoustic') {
+      const take = acousticTake(drum, velocity);
+      if (take) return take;
+    }
+    // Le kit Studio dépanne tant que les prises acoustiques ne sont pas chargées.
+    const kitId = chosen === 'acoustic' ? 'default' : chosen;
     const key = `${kitId}/${drum}`;
     let buffer = this.synthesized.get(key);
     if (!buffer) {
@@ -140,22 +155,23 @@ export class DrumMachine {
       buffer.copyToChannel(data, 0);
       this.synthesized.set(key, buffer);
     }
-    return buffer;
+    return { buffer, rate: 1, gain: 1, cut: 0 };
   }
 
   private playOnce(drum: DrumId, velocity: number, level: number, kit: KitId | null, time: number): void {
     const sound = this.project.sounds[drum];
-    const volume = velocity ** 1.4 * level * (sound.volume / 80);
+    const { buffer, rate, gain: trim, cut } = this.soundFor(drum, velocity, kit);
+    const volume = velocity ** 1.4 * level * (sound.volume / 80) * trim;
     if (volume <= 0) return;
 
     const source = this.context.createBufferSource();
-    source.buffer = this.bufferFor(drum, kit);
-    source.playbackRate.value = 2 ** (sound.tune / 12);
+    source.buffer = buffer;
+    source.playbackRate.value = rate * 2 ** (sound.tune / 12);
 
     const gain = this.context.createGain();
     gain.gain.setValueAtTime(volume, time);
-    if (sound.decay < 100) {
-      const audible = (source.buffer.duration * sound.decay) / 100;
+    if (sound.decay < 100 || cut > 0) {
+      const audible = ((cut || buffer.duration) * sound.decay) / 100;
       gain.gain.setTargetAtTime(0, time + audible * 0.25, audible * 0.25);
     }
 

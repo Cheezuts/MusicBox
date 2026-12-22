@@ -10,7 +10,7 @@
     "build": "esbuild src/main.ts --bundle --minify --target=es2021 --outfile=app.js",
     "tsc": "tsc",
     "lint": "eslint .",
-    "format": "prettier --write src tests styles.css index.html sw.js",
+    "format": "prettier --write src tests scripts styles.css index.html sw.js",
     "test": "node --test \"tests/*.test.ts\"",
     "check": "tsc && eslint . && node --test \"tests/*.test.ts\" && esbuild src/main.ts --bundle --minify --target=es2021 --outfile=app.js"
   },

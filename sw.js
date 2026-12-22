@@ -1,8 +1,9 @@
-const CACHE = 'musicbox-v2';
+const CACHE = 'musicbox-v3';
 const FILES = [
   './',
   'index.html',
   'app.js',
+  'samples.js',
   'styles.css',
   'manifest.webmanifest',
   'assets/bricolage-grotesque.woff2',

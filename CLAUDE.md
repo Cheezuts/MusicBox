@@ -33,7 +33,7 @@ editer les bloc, supprimer bloc, cloner,déplacer avec drag'n'drop
 Application web TypeScript sans framework, compilée par esbuild. `app.js` est généré depuis `src/` et versionné (ouverture par double-clic, GitHub Pages) : ne jamais le modifier à la main, lancer `pnpm check` après chaque changement.
 
 - `src/core/` : modèle musical pur, sans DOM ni audio. Positions en ticks, 480 par noire. Données immuables.
-- `src/audio/` : `synth.ts` (sons calculés), `drum-machine.ts` (mixage, direct et hors ligne), `player.ts` (lecture anticipée sur l'horloge audio)
+- `src/audio/` : `synth.ts` (sons calculés), `acoustic.ts` (kit enregistré, chargé depuis `samples.js` généré par `scripts/build-samples.mjs`), `drum-machine.ts` (mixage, direct et hors ligne), `player.ts` (lecture anticipée sur l'horloge audio)
 - `src/state/` : `store.ts` (état, historique ; toute modification passe par `edit` / `editBlock`), `storage.ts` (IndexedDB)
 - `src/ui/` : vues, gestes (`drag.ts`, `grid.ts`), panneaux
 - Mobile first : styles de base pour téléphone, puis `min-width` 700 et 1000 px. Pas de drag HTML5, il ne marche pas au tactile.

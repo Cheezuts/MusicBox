@@ -11,7 +11,7 @@ export type DrumId =
   | 'tom-low'
   | 'tom-floor';
 
-export type KitId = 'default' | 'rock' | 'metal' | 'jazz' | 'electronic';
+export type KitId = 'acoustic' | 'default' | 'rock' | 'metal' | 'jazz' | 'electronic';
 
 export type Dynamic = 'normal' | 'accent' | 'ghost';
 

@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import vm from 'node:vm';
 import {
   copyRegion,
   extractBar,
@@ -30,6 +32,7 @@ import {
 } from '../src/core/time.ts';
 import type { Block } from '../src/core/types.ts';
 import { toWav } from '../src/core/wav.ts';
+import { layerFor } from '../src/audio/acoustic.ts';
 import { renderDrum } from '../src/audio/synth.ts';
 
 const BAR = 1920;
@@ -197,6 +200,7 @@ test('le WAV a un en-tête cohérent', () => {
 
 test('tous les sons de tous les kits sont audibles, sans saturation ni clic final', () => {
   for (const kit of KITS) {
+    if (kit.id === 'acoustic') continue;
     for (const drum of DRUMS) {
       const samples = renderDrum(kit.id, drum.id, 22050);
       const peak = samples.reduce((max, sample) => Math.max(max, Math.abs(sample)), 0);
@@ -210,4 +214,20 @@ test('un nouveau projet est vide mais jouable', () => {
   const project = emptyProject();
   assert.equal(blockHits(project.blocks[0]).length, 0);
   assert.equal(project.blocks[0].tracks.length, 3);
+});
+
+test('le kit acoustique a trois forces et deux prises par élément enregistré', () => {
+  assert.deepEqual([0.28, 0.75, 0.85, 1].map(layerFor), [0, 1, 1, 2]);
+  const window: { MUSICBOX_SAMPLES?: Record<string, string[][]> } = {};
+  vm.runInNewContext(readFileSync(new URL('../samples.js', import.meta.url), 'utf8'), { window });
+  const library = window.MUSICBOX_SAMPLES!;
+  assert.equal(Object.keys(library).length, 8);
+  for (const [drum, layers] of Object.entries(library)) {
+    assert.deepEqual(
+      [...layers].map((takes) => takes.length),
+      [2, 2, 2],
+      drum,
+    );
+    for (const take of layers.flat()) assert.ok(Buffer.from(take, 'base64').length > 2000, drum);
+  }
 });

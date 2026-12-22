@@ -7,6 +7,9 @@ et ce projet adhère au [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Ajouté
+- Kit « Acoustique » : vraie batterie enregistrée, trois forces de frappe, prises alternées ; kit par défaut des nouveaux projets
+
 ### Corrigé
 - Reprendre après une pause dans un bloc répété garde la répétition en cours
 - Sur ordinateur, cartes de blocs plus compactes : cinq blocs visibles sans défiler en 1440 × 900

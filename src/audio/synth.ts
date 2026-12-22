@@ -11,7 +11,9 @@ interface KitVoice {
   drive: number;
 }
 
-const VOICES: Record<KitId, KitVoice> = {
+export type SynthKitId = Exclude<KitId, 'acoustic'>;
+
+const VOICES: Record<SynthKitId, KitVoice> = {
   default: {
     kick: { freq: 52, sweep: 130, decay: 0.32, click: 0.35 },
     snare: { freq: 185, body: 0.55, decay: 0.19, bright: 1800 },
@@ -209,7 +211,7 @@ const PEAK: Record<DrumId, number> = {
   'tom-floor': 0.82,
 };
 
-export function renderDrum(kitId: KitId, drum: DrumId, sampleRate: number): Float32Array<ArrayBuffer> {
+export function renderDrum(kitId: SynthKitId, drum: DrumId, sampleRate: number): Float32Array<ArrayBuffer> {
   const voice = voiceFor(VOICES[kitId], drum, sampleRate);
   const length = Math.ceil(voice.seconds * sampleRate);
   const samples = new Float32Array(length);

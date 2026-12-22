@@ -31,7 +31,7 @@ export function emptyProject(name = 'Nouveau projet'): Project {
     updatedAt: Date.now(),
     tempo: 120,
     volume: 80,
-    kit: 'default',
+    kit: 'acoustic',
     sounds: defaultSounds(),
     blocks: [makeBlock('Bloc 1')],
     song: [],

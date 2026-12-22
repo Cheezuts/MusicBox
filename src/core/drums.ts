@@ -31,6 +31,7 @@ export const isDrumId = (value: unknown): value is DrumId => byId.has(value as D
 export const drumOrder = (id: DrumId): number => DRUMS.findIndex((drum) => drum.id === id);
 
 export const KITS: readonly { id: KitId; name: string }[] = [
+  { id: 'acoustic', name: 'Acoustique' },
   { id: 'default', name: 'Studio' },
   { id: 'rock', name: 'Rock' },
   { id: 'metal', name: 'Metal' },
