@@ -1,0 +1,180 @@
+import { renderWav } from '../audio/engine.ts';
+import { toMidi } from '../core/midi.ts';
+import { emptyProject, parseProject } from '../core/project.ts';
+import { songSegments, type Segment } from '../core/schedule.ts';
+import type { Project } from '../core/types.ts';
+import { deleteProject, listProjects, saveProject } from '../state/storage.ts';
+import type { Store } from '../state/store.ts';
+import { button, download, h, iconButton, segmented, toast } from './dom.ts';
+import { openSheet } from './sheet.ts';
+import { settingsSheet } from './sheets.ts';
+
+export interface ProjectActions {
+  open: (project: Project) => Promise<void>;
+  help: () => void;
+}
+
+const fileName = (name: string, extension: string) =>
+  `${name.trim().replace(/[\\/:*?"<>|]+/g, '-') || 'musicbox'}.${extension}`;
+
+const date = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'short' });
+
+function importProject(actions: ProjectActions, onDone: () => void): void {
+  const input = h('input', { type: 'file', accept: '.musicbox,.json,application/json' });
+  input.addEventListener('change', async () => {
+    const file = input.files?.[0];
+    if (!file) return;
+    try {
+      const project = parseProject(JSON.parse(await file.text()));
+      // Un import n'écrase jamais un projet existant.
+      await actions.open({ ...project, id: emptyProject().id });
+      onDone();
+    } catch (error) {
+      toast(error instanceof SyntaxError ? 'Fichier illisible.' : (error as Error).message);
+    }
+  });
+  input.click();
+}
+
+export function exportSheet(store: Store): void {
+  let scope: 'song' | 'block' = store.state.project.song.length ? 'song' : 'block';
+  const segments = (): Segment[] =>
+    scope === 'song' ? songSegments(store.state.project) : [{ block: store.block, itemId: '' }];
+  const title = () =>
+    scope === 'song' ? store.state.project.name : `${store.state.project.name} - ${store.block.name}`;
+
+  openSheet('Exporter', () => {
+    const wav = button(
+      'Audio WAV',
+      async () => {
+        if (!segments().length) return void toast('Le morceau est vide : ajoutez-y des blocs.');
+        wav.disabled = true;
+        try {
+          download(await renderWav(store.state.project, segments()), fileName(title(), 'wav'), 'audio/wav');
+        } catch {
+          toast('Export audio impossible sur cet appareil : morceau trop long ?');
+        } finally {
+          wav.disabled = false;
+        }
+      },
+      { icon: 'sound' },
+    );
+    return [
+      segmented(
+        'Contenu à exporter',
+        [
+          { id: 'song', name: 'Tout le morceau' },
+          { id: 'block', name: `Bloc « ${store.block.name} »` },
+        ],
+        scope,
+        (value) => (scope = value),
+      ),
+      h(
+        'div',
+        { class: 'menu' },
+        wav,
+        button(
+          'MIDI pour un logiciel de MAO',
+          () => {
+            if (!segments().length) return void toast('Le morceau est vide : ajoutez-y des blocs.');
+            download(
+              toMidi(segments(), store.state.project.tempo, title()),
+              fileName(title(), 'mid'),
+              'audio/midi',
+            );
+          },
+          { icon: 'song' },
+        ),
+      ),
+      h('h3', {}, 'Projet modifiable'),
+      h(
+        'div',
+        { class: 'menu' },
+        button(
+          'Fichier .musicbox',
+          () => {
+            const { project } = store.state;
+            download(JSON.stringify(project), fileName(project.name, 'musicbox'), 'application/json');
+          },
+          { icon: 'export' },
+        ),
+      ),
+    ];
+  });
+}
+
+export function menuSheet(store: Store, actions: ProjectActions): void {
+  const list = h('ul', { class: 'project-list' });
+  const sheet = openSheet('MusicBox', () => {
+    const leave = (action: () => void) => () => {
+      sheet.close();
+      action();
+    };
+    return [
+      h(
+        'div',
+        { class: 'menu' },
+        button(
+          'Nouveau projet',
+          leave(() => void actions.open(emptyProject())),
+          { icon: 'plus' },
+        ),
+        button(
+          'Exporter',
+          leave(() => exportSheet(store)),
+          { icon: 'export' },
+        ),
+        button('Importer un fichier .musicbox', () => importProject(actions, sheet.close), {
+          icon: 'import',
+        }),
+        button(
+          'Paramètres',
+          leave(() => settingsSheet(store)),
+          { icon: 'settings' },
+        ),
+        button('Aide', leave(actions.help), { icon: 'help' }),
+      ),
+      h('h3', {}, 'Mes projets'),
+      h('p', { class: 'hint' }, 'Enregistrés automatiquement sur cet appareil.'),
+      list,
+    ];
+  });
+
+  const fill = async () => {
+    const projects = await listProjects();
+    list.replaceChildren(
+      ...projects.map((project) => {
+        const current = project.id === store.state.project.id;
+        return h(
+          'li',
+          { class: current ? 'current' : '' },
+          h(
+            'button',
+            { type: 'button', onClick: () => (sheet.close(), current || void actions.open(project)) },
+            h('b', {}, project.name || 'Sans titre'),
+            h('small', {}, current ? 'Ouvert' : date.format(project.updatedAt)),
+          ),
+          !current &&
+            iconButton('trash', `Supprimer ${project.name}`, async () => {
+              await deleteProject(project.id);
+              await fill();
+              toast(`« ${project.name} » supprimé.`, {
+                label: 'Annuler',
+                run: () =>
+                  void saveProject(project)
+                    .then(() => saveProject(store.state.project))
+                    .then(fill),
+              });
+            }),
+        );
+      }),
+    );
+  };
+  void saveProject(store.state.project)
+    .then(fill)
+    .catch(() =>
+      list.replaceChildren(
+        h('li', { class: 'hint' }, 'Stockage indisponible : pensez à exporter votre projet.'),
+      ),
+    );
+}

@@ -5,14 +5,28 @@ Toutes les modifications notables de ce projet seront documentées dans ce fichi
 Le format est basé sur [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 et ce projet adhère au [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.0.0] - 2026-12-22
 
-### À Venir
-- Support VST pour sons personnalisés
-- Export MIDI pour DAW professionnels
-- Mode collaboration temps réel
-- Application mobile native
-- Bibliothèque de sons étendus
+### Ajouté
+- Interface mobile first : trois vues sur téléphone, tout sur un écran sur ordinateur, thèmes clair et sombre
+- Gestes tactiles : remplir, déplacer, sélectionner, glisser les éléments et les blocs
+- Projets multiples enregistrés automatiquement, import/export `.musicbox`, export WAV
+- Enregistrement en direct, métronome, décompte, tempo au toucher
+- Mesures à dupliquer, insérer ou extraire ; triolets, valeurs pointées, swing réel
+- Application installable et utilisable hors connexion ; visite guidée
+- Tests automatisés
+
+### Modifié
+- Réécriture en TypeScript ; `script.js` est remplacé par `src/`, compilé dans `app.js`
+- Lecture programmée sur l'horloge audio
+- Grooves réécrits et complétés (15)
+
+### Corrigé
+- Changer de subdivision n'efface plus les notes
+- Les boutons Nouveau, Charger, Sauvegarder et Exporter fonctionnent
+
+### Retiré
+- Modificateur « lié », remplacé par le roulement
 
 ## [1.0.0] - 2024-08-30
 

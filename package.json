@@ -1,0 +1,36 @@
+{
+  "name": "musicbox",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Séquenceur de batterie mobile first",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "esbuild src/main.ts --bundle --target=es2021 --outfile=app.js --servedir=. --serve=5501 --watch",
+    "build": "esbuild src/main.ts --bundle --minify --target=es2021 --outfile=app.js",
+    "tsc": "tsc",
+    "lint": "eslint .",
+    "format": "prettier --write src tests styles.css index.html sw.js",
+    "test": "node --test \"tests/*.test.ts\"",
+    "check": "tsc && eslint . && node --test \"tests/*.test.ts\" && esbuild src/main.ts --bundle --minify --target=es2021 --outfile=app.js"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  },
+  "prettier": {
+    "singleQuote": true,
+    "printWidth": 110
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@types/node": "^22.20.8",
+    "esbuild": "^0.28.2",
+    "eslint": "^9.39.5",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.77.0"
+  }
+}

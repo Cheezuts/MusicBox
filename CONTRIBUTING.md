@@ -133,48 +133,9 @@ pnpm lint    # Vérification du code
 ## 🎵 Architecture du Projet
 
 ### Structure des Fichiers
-```
-MusicBox/
-├── index.html              # Interface principale
-├── script.js               # Logique métier
-│   ├── // Audio Engine     # Gestion audio
-│   ├── // Pattern Manager  # Patterns de batterie  
-│   ├── // UI Controller    # Interface utilisateur
-│   └── // Export System    # Sauvegarde/export
-├── styles.css              # Styles globaux
-│   ├── // Layout           # Mise en page
-│   ├── // Components       # Composants UI
-│   └── // Responsive       # Adaptations mobiles
-├── sounds/                 # Échantillons audio
-├── docs/                   # Documentation
-└── tests/                  # Tests (futur)
-```
 
-### Modules Principaux
-
-#### 1. Audio Engine (`AudioEngine` class)
-- Gestion Web Audio API
-- Lecture des échantillons  
-- Synchronisation temporelle
-- Effets audio
-
-#### 2. Pattern Manager (`PatternManager` class)
-- Création/édition de patterns
-- Système de grille
-- Gestion des pistes
-- Sérialisation
-
-#### 3. UI Controller (`UIController` class)
-- Interactions utilisateur
-- Drag & drop
-- Mise à jour de l'affichage
-- Événements
-
-#### 4. Export System (`ExportSystem` class)  
-- Sauvegarde locale
-- Export JSON/MIDI
-- Import de projets
-- Gestion de fichiers
+L'organisation du code et les commandes sont décrites dans le [README](./README.md).
+`app.js` est généré : modifiez `src/`, puis lancez `pnpm check` avant de committer.
 
 ## 🚀 Fonctionnalités Prioritaires
 

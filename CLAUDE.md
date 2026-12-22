@@ -30,33 +30,22 @@ editer les bloc, supprimer bloc, cloner,déplacer avec drag'n'drop
 
 ## Development Setup
 
-This project is in its initial state and does not yet have:
+Application web TypeScript sans framework, compilée par esbuild. `app.js` est généré depuis `src/` et versionné (ouverture par double-clic, GitHub Pages) : ne jamais le modifier à la main, lancer `pnpm check` après chaque changement.
 
-- Package management files (package.json, requirements.txt, etc.)
-- Build system configuration
-- Testing framework setup
-- Source code structure
-
-## Future Development Notes
-
-When setting up this project, consider:
-
-- Choosing a technology stack (web framework, mobile, desktop, etc.)
-- Setting up appropriate package management and build tools
-- Creating a clear directory structure for the music application
-- Implementing proper testing and linting workflows
-
-## Current State
-
-The repository contains only:
-
-- `.claude/settings.local.json` - Claude Code configuration with Bash directory permissions
+- `src/core/` : modèle musical pur, sans DOM ni audio. Positions en ticks, 480 par noire. Données immuables.
+- `src/audio/` : `synth.ts` (sons calculés), `drum-machine.ts` (mixage, direct et hors ligne), `player.ts` (lecture anticipée sur l'horloge audio)
+- `src/state/` : `store.ts` (état, historique ; toute modification passe par `edit` / `editBlock`), `storage.ts` (IndexedDB)
+- `src/ui/` : vues, gestes (`drag.ts`, `grid.ts`), panneaux
+- Mobile first : styles de base pour téléphone, puis `min-width` 700 et 1000 px. Pas de drag HTML5, il ne marche pas au tactile.
 
 Instruction du projet.
 
 - Les commandes disponible
   - 'pnpm tsc' : lancer typescript
   - 'pnpm lint' : pour checker le linter
+  - 'pnpm test' : lancer les tests
+  - 'pnpm dev' : serveur de développement
+  - 'pnpm check' : tout vérifier et générer app.js
   ***
   description: Explore codebase, create implementation plan, code, and test following EPCT workflow
 
