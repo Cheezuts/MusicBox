@@ -1,4 +1,4 @@
-import { blockTicks, PPQ } from './time.ts';
+import { blockTicks, PPQ, pulseAt, type Meter } from './time.ts';
 import type { Block, Dynamic, DrumId, KitId, Project } from './types.ts';
 
 export interface Hit {
@@ -16,9 +16,9 @@ const VELOCITY: Record<Dynamic, number> = { normal: 0.75, accent: 1, ghost: 0.28
 const ROLL_STEP = 60;
 
 /** Retarde le contretemps : 0 = droit, ~67 = ternaire exact, 100 = très appuyé. */
-export function swingTick(tick: number, block: Pick<Block, 'swing' | 'swingUnit'>): number {
+export function swingTick(tick: number, block: Meter & Pick<Block, 'swing' | 'swingUnit'>): number {
   const unit = block.swingUnit === 'eighth' ? PPQ / 2 : PPQ / 4;
-  if (block.swing <= 0 || tick % (unit * 2) !== unit) return tick;
+  if (block.swing <= 0 || pulseAt(tick, block).offset % (unit * 2) !== unit) return tick;
   return tick + Math.round((unit * block.swing) / 200);
 }
 

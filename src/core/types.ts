@@ -37,12 +37,17 @@ export interface Track {
   notes: Note[];
 }
 
+/** 4 = noire, 8 = croche. */
+export type BeatUnit = 4 | 8;
+
 export interface Block {
   id: string;
   name: string;
   color: number;
   bars: number;
+  /** Chiffrage de la mesure : `beats` / `beatUnit`, par exemple 6/8. */
   beats: number;
+  beatUnit: BeatUnit;
   /** 0 = binaire, 100 = swing maximal. */
   swing: number;
   swingUnit: 'eighth' | 'sixteenth';

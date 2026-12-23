@@ -13,6 +13,7 @@ export interface Groove {
   tempo: number;
   step: number;
   beats?: number;
+  beatUnit?: Block['beatUnit'];
   swing?: number;
   swingUnit?: Block['swingUnit'];
   rows: Partial<Record<DrumId, string>>;
@@ -199,6 +200,40 @@ export const GROOVES: readonly Groove[] = [
     beats: 3,
     rows: { ride: 'X... x.x. x.x.', snare: '.... x... x...', kick: 'X... .... ....' },
   },
+  {
+    id: 'ballad-6-8',
+    name: 'Ballade 6/8',
+    style: 'En croches',
+    tempo: 90,
+    step: SIXTEENTH,
+    beats: 6,
+    beatUnit: 8,
+    rows: { 'hihat-closed': 'X.x.x. x.x.x.', snare: '...... X.....', kick: 'X..... ....x.' },
+  },
+  {
+    id: 'blues-12-8',
+    name: 'Blues lent 12/8',
+    style: 'En croches',
+    tempo: 90,
+    step: SIXTEENTH,
+    beats: 12,
+    beatUnit: 8,
+    rows: {
+      ride: 'X.x.x. X.x.x. X.x.x. X.x.x.',
+      snare: '...... X..... ...... X.....',
+      kick: 'X..... ....x. X..... ......',
+    },
+  },
+  {
+    id: 'rock-7-8',
+    name: 'Rock 7/8',
+    style: 'En croches',
+    tempo: 130,
+    step: SIXTEENTH,
+    beats: 7,
+    beatUnit: 8,
+    rows: { 'hihat-closed': 'X.x. X.x. X.x.x.', snare: '.... X... ....X.', kick: 'X... .... X.x...' },
+  },
 ];
 
 const SYMBOLS: Record<string, (step: number) => Partial<Note>> = {
@@ -220,6 +255,7 @@ export function applyGroove(block: Block, groove: Groove): Block {
     ...block,
     bars: 1,
     beats: groove.beats ?? 4,
+    beatUnit: groove.beatUnit ?? 4,
     swing: groove.swing ?? 0,
     swingUnit: groove.swingUnit ?? 'eighth',
     tracks: [],

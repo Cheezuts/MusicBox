@@ -11,10 +11,10 @@
 - **Grille tactile** : toucher pour poser une note, appui long pour en remplir plusieurs ou en déplacer une. De la ronde à la quadruple-croche, triolets et valeurs pointées. Changer de grille n'efface aucune note.
 - **Nuances** : accent, ghost note, flam, roulement, swing réglable par bloc.
 - **Batterie virtuelle** : jeu multi-touch, enregistrement en direct calé sur la grille, éléments à glisser sur la grille.
-- **Blocs et morceau** : 1 à 8 mesures, clonage d'un bloc, d'une mesure ou d'une sélection, réorganisation par glisser-déposer, répétitions.
+- **Blocs et morceau** : 1 à 8 mesures, de 2/4 à 7/4 et de 5/8 à 12/8, clonage d'un bloc, d'une mesure ou d'une sélection, réorganisation par glisser-déposer, répétitions.
 - **Sons** : un kit acoustique enregistré (3 forces de frappe, prises alternées) et 5 kits synthétisés, réglages par élément, import de WAV/MP3. Un son se change partout, ou seulement dans un bloc.
 - **Lecture** : boucle, métronome, décompte, tempo au toucher ; écran maintenu allumé.
-- **Projets** : enregistrement automatique sur l'appareil ; export WAV, MIDI et `.musicbox`.
+- **Projets** : enregistrement automatique sur l'appareil ; export WAV, MIDI et `.musicbox` ; partage par lien, le projet entier tient dans l’adresse et ne passe par aucun serveur.
 - **Installable** et utilisable hors connexion une fois servie en HTTPS.
 
 ## 🚀 Utilisation
@@ -35,7 +35,7 @@ pnpm check    # tout à la fois, puis génère app.js
 `app.js` est généré depuis `src/` et versionné volontairement : l'app s'ouvre ainsi par double-clic et se publie sur GitHub Pages sans étape de build. **Lancez `pnpm check` avant chaque commit** et ne modifiez jamais `app.js` à la main.
 
 ```
-src/core/    modèle musical, sans DOM : blocs, temps, grooves, MIDI, WAV
+src/core/    modèle musical, sans DOM : blocs, temps, grooves, MIDI, WAV, lien de partage
 src/audio/   synthèse des sons, mixage, lecture programmée sur l'horloge audio
 src/state/   état de l'app, annuler/rétablir, stockage IndexedDB
 src/ui/      vues et gestes
@@ -53,7 +53,8 @@ Les positions sont en ticks (480 par noire) et le projet est immuable : chaque m
 - Kit acoustique : tom médium, tom basse et splash sont dérivés d'autres prises, l'enregistrement n'en contient pas.
 
 - Les **VST** ne peuvent pas être chargés par un navigateur : exportez vos sons en WAV ou MP3 puis importez-les.
-- La métrique est en noires (2/4 à 7/4).
+- Le tempo est toujours compté à la noire, même en 6/8. Les mesures irrégulières ont un regroupement fixe : 5/8 = 2+3, 7/8 = 2+2+3.
+- Un lien de partage ne contient pas les sons importés : envoyez alors le fichier `.musicbox`.
 
 ## 🤝 Contribution
 

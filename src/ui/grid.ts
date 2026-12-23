@@ -22,8 +22,11 @@ import {
   cellsPerBar,
   gridTicks,
   GRID_VALUES,
-  PPQ,
+  longestPulse,
+  pulseAt,
+  pulses,
   snapFloor,
+  unitTicks,
 } from '../core/time.ts';
 import type { Block, DrumId, Note, Track } from '../core/types.ts';
 import { hitDrum } from '../audio/engine.ts';
@@ -134,9 +137,14 @@ export function createGrid(store: Store): GridView {
     const available = Math.max(120, scroller.clientWidth - labelWidth - 6);
     const bar = barTicks(block);
     const smallest = finger.matches ? FINGER_CELL : MOUSE_CELL;
-    const spans = [block.bars * bar, 4 * bar, 2 * bar, bar, 2 * PPQ, PPQ].filter(
-      (span) => span <= block.bars * bar,
-    );
+    const spans = [
+      block.bars * bar,
+      4 * bar,
+      2 * bar,
+      bar,
+      2 * longestPulse(block),
+      longestPulse(block),
+    ].filter((span) => span <= block.bars * bar);
     const span = ui().wholeBar
       ? bar
       : spans.find((candidate) => (available * step()) / candidate >= smallest);
@@ -153,7 +161,7 @@ export function createGrid(store: Store): GridView {
     for (let cell = 0; cell < cellsPerBar(block, step()); cell++) {
       const start = cell * step();
       const end = Math.min(start + step(), bar);
-      const onBeat = Math.floor(start / PPQ) % 2 === 0;
+      const onBeat = pulseAt(start, block).index % 2 === 0;
       rects += `<rect x="${start * pixelsPerTick + gap}" y="3" width="${Math.max(1, (end - start) * pixelsPerTick - gap * 2)}" height="${height - 6}" rx="6" fill-opacity="${onBeat ? 1 : 0.5}"/>`;
     }
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">${rects}</svg>`;
@@ -224,15 +232,16 @@ export function createGrid(store: Store): GridView {
   }
 
   function renderRuler(block: Block): void {
-    const beats = Array.from({ length: block.bars * block.beats }, (_, beat) => {
-      const first = beat % block.beats === 0;
-      const bar = Math.floor(beat / block.beats) + 1;
-      return h(
-        'span',
-        { class: first ? 'bar-start' : '', style: { left: `${labelWidth + beat * PPQ * pixelsPerTick}px` } },
-        first ? String(bar) : `${bar}.${(beat % block.beats) + 1}`,
-      );
-    });
+    const beats = Array.from({ length: block.bars }, (_, bar) =>
+      pulses(block).map((pulse) => {
+        const left = labelWidth + (bar * barTicks(block) + pulse) * pixelsPerTick;
+        return h(
+          'span',
+          { class: pulse === 0 ? 'bar-start' : '', style: { left: `${left}px` } },
+          pulse === 0 ? String(bar + 1) : `${bar + 1}.${pulse / unitTicks(block) + 1}`,
+        );
+      }),
+    ).flat();
     ruler.replaceChildren(h('div', { class: 'ruler-corner' }), ...beats);
   }
 
@@ -833,7 +842,10 @@ export function createGrid(store: Store): GridView {
     // Défilement page par page : la grille reste stable entre deux sauts.
     const visible = scroller.clientWidth - labelWidth;
     if (x < scroller.scrollLeft - 1 || x > scroller.scrollLeft + visible - 4) {
-      const page = Math.max(PPQ, Math.floor((visible + 8) / pixelsPerTick / PPQ) * PPQ);
+      const visibleTicks = (visible + 8) / pixelsPerTick;
+      const beat = longestPulse(store.block);
+      const grain = visibleTicks >= beat ? beat : step();
+      const page = Math.max(grain, Math.floor(visibleTicks / grain) * grain);
       scroller.scrollLeft = Math.floor(position.tick / page) * page * pixelsPerTick;
     }
   }

@@ -1,6 +1,6 @@
 import { drumInfo } from './drums.ts';
 import { blockHits, type Segment } from './schedule.ts';
-import { blockTicks, PPQ } from './time.ts';
+import { blockTicks, longestPulse, meterName, PPQ } from './time.ts';
 
 interface MidiEvent {
   tick: number;
@@ -11,6 +11,7 @@ interface MidiEvent {
 const DRUM_CHANNEL = 9;
 const NOTE_TICKS = 30;
 const FLAM_TICKS = 24;
+const CLOCKS_PER_QUARTER = 24;
 
 export function variableLength(value: number): number[] {
   const bytes = [value & 0x7f];
@@ -35,11 +36,16 @@ export function toMidi(segments: Segment[], tempo: number, name: string): Uint8A
   };
 
   let offset = 0;
-  let beats = 0;
+  let meter = '';
   for (const { block } of segments) {
-    if (block.beats !== beats) {
-      beats = block.beats;
-      events.push({ tick: offset, order: 0, bytes: [0xff, 0x58, 0x04, beats, 2, 24, 8] });
+    if (meterName(block) !== meter) {
+      meter = meterName(block);
+      const clocks = (longestPulse(block) / PPQ) * CLOCKS_PER_QUARTER;
+      events.push({
+        tick: offset,
+        order: 0,
+        bytes: [0xff, 0x58, 0x04, block.beats, Math.log2(block.beatUnit), clocks, 8],
+      });
     }
     for (const hit of blockHits(block)) {
       const pitch = drumInfo(hit.drum).midi;

@@ -2,6 +2,7 @@ import { loadAcoustic } from './audio/acoustic.ts';
 import { syncEngine } from './audio/engine.ts';
 import { Player } from './audio/player.ts';
 import { demoProject } from './core/project.ts';
+import { fromShareHash, isShareHash } from './core/share.ts';
 import type { Project } from './core/types.ts';
 import { lastProject, saveProject } from './state/storage.ts';
 import { Store, type State, type View } from './state/store.ts';
@@ -168,6 +169,23 @@ async function main(): Promise<void> {
   );
 
   loadAcoustic().catch(() => toast('Sons acoustiques indisponibles : le kit Studio les remplace.'));
+  const openShared = async () => {
+    const { hash } = location;
+    if (!isShareHash(hash)) return;
+    // Retiré de l'adresse, sinon recharger la page ajouterait une nouvelle copie.
+    history.replaceState(null, '', location.pathname + location.search);
+    try {
+      const shared = await fromShareHash(hash);
+      if (!shared) return;
+      document.querySelectorAll('dialog').forEach((dialog) => dialog.close());
+      await actions.open(shared);
+      toast(`« ${shared.name} » ajouté à vos projets.`);
+    } catch (error) {
+      toast((error as Error).message);
+    }
+  };
+  window.addEventListener('hashchange', () => void openShared());
+  await openShared();
   if (!tourSeen()) startTour(store);
   if ('serviceWorker' in navigator && location.protocol === 'https:')
     void navigator.serviceWorker.register('sw.js');

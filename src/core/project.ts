@@ -1,7 +1,7 @@
 import { insertBar, makeBlock, makeNote, makeTrack, MAX_BARS, newId } from './block.ts';
 import { DRUMS, isDrumId, isKitId } from './drums.ts';
 import { applyGroove, GROOVES } from './grooves.ts';
-import { blockTicks } from './time.ts';
+import { blockTicks, findMeter } from './time.ts';
 import type { Block, DrumId, DrumSound, Note, Project, SongItem, Track } from './types.ts';
 
 export const TEMPO_MIN = 30;
@@ -85,7 +85,8 @@ function parseBlock(raw: Raw, index: number): Block {
     ...base,
     id: asText(raw.id, base.id),
     bars: asInteger(raw.bars, 1, MAX_BARS, 1),
-    beats: asInteger(raw.beats, 2, 7, 4),
+    // Les projets d'avant les métriques en croches n'ont pas de `beatUnit`.
+    ...(findMeter(`${raw.beats}/${raw.beatUnit ?? 4}`) ?? { beats: 4, beatUnit: 4 }),
     swing: asNumber(raw.swing, 0, 100, 0),
     swingUnit: raw.swingUnit === 'sixteenth' ? 'sixteenth' : 'eighth',
   };

@@ -1,6 +1,7 @@
 import { renderWav } from '../audio/engine.ts';
 import { toMidi } from '../core/midi.ts';
 import { emptyProject, parseProject } from '../core/project.ts';
+import { hasCustomSounds, toShareHash } from '../core/share.ts';
 import { songSegments, type Segment } from '../core/schedule.ts';
 import type { Project } from '../core/types.ts';
 import { deleteProject, listProjects, saveProject } from '../state/storage.ts';
@@ -16,6 +17,16 @@ export interface ProjectActions {
 
 const fileName = (name: string, extension: string) =>
   `${name.trim().replace(/[\\/:*?"<>|]+/g, '-') || 'musicbox'}.${extension}`;
+
+const PUBLIC_URL = 'https://cheezuts.github.io/MusicBox/';
+/** Au-delà, plusieurs messageries coupent le lien. */
+const LONG_LINK = 4000;
+
+async function shareLink(project: Project): Promise<string> {
+  // Ouverte par double-clic, l'app n'a pas d'adresse que d'autres puissent visiter.
+  const page = location.protocol === 'file:' ? PUBLIC_URL : location.origin + location.pathname;
+  return page + (await toShareHash(project));
+}
 
 const date = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'short' });
 
@@ -42,6 +53,42 @@ export function exportSheet(store: Store): void {
     scope === 'song' ? songSegments(store.state.project) : [{ block: store.block, itemId: '' }];
   const title = () =>
     scope === 'song' ? store.state.project.name : `${store.state.project.name} - ${store.block.name}`;
+
+  const { project: shared } = store.state;
+  // Préparé d'avance : Safari n'autorise partage et copie que dans l'instant du toucher.
+  let link = '';
+  const share = button('Partager par lien', () => void sendLink(), { icon: 'link' });
+  share.disabled = true;
+  const linkField = h('input', {
+    type: 'text',
+    readonly: true,
+    hidden: true,
+    'aria-label': 'Lien de partage',
+  });
+  const sendLink = async () => {
+    try {
+      if (matchMedia('(pointer: coarse)').matches && 'share' in navigator) {
+        await navigator.share({ title: shared.name, url: link });
+        return;
+      }
+      await navigator.clipboard.writeText(link);
+      toast(
+        link.length > LONG_LINK ? 'Lien copié. Il est long : vérifiez qu’il arrive entier.' : 'Lien copié.',
+      );
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return;
+      linkField.hidden = false;
+      linkField.select();
+      toast('Copie automatique impossible : copiez le lien affiché.');
+    }
+  };
+  shareLink(shared)
+    .then((url) => {
+      link = url;
+      linkField.value = url;
+      share.disabled = false;
+    })
+    .catch(() => toast('Partage par lien indisponible sur ce navigateur.'));
 
   openSheet('Exporter', () => {
     const wav = button(
@@ -90,6 +137,8 @@ export function exportSheet(store: Store): void {
       h(
         'div',
         { class: 'menu' },
+        share,
+        linkField,
         button(
           'Fichier .musicbox',
           () => {
@@ -98,6 +147,13 @@ export function exportSheet(store: Store): void {
           },
           { icon: 'export' },
         ),
+      ),
+      h(
+        'p',
+        { class: 'hint' },
+        hasCustomSounds(shared)
+          ? 'Le lien ne contient pas vos sons importés : pour les garder, envoyez le fichier .musicbox.'
+          : 'Le lien contient une copie du projet : vos modifications suivantes n’y apparaîtront pas.',
       ),
     ];
   });

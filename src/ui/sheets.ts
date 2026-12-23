@@ -7,11 +7,12 @@ import {
   makeBlock,
   makeTrack,
   newId,
-  setBeats,
+  setMeter,
 } from '../core/block.ts';
 import { drumInfo, DRUMS, isKitId, KITS } from '../core/drums.ts';
 import { applyGroove, GROOVES } from '../core/grooves.ts';
 import { BLOCK_COLORS, clamp, defaultSound, TEMPO_MAX, TEMPO_MIN } from '../core/project.ts';
+import { findMeter, meterName, METERS } from '../core/time.ts';
 import type { Block, DrumId, DrumSound, Track } from '../core/types.ts';
 import type { Accent, Store, Theme } from '../state/store.ts';
 import { button, h, iconButton, segmented, select, slider, toast, toggle } from './dom.ts';
@@ -60,6 +61,7 @@ export function newBlock(store: Store): void {
   const block: Block = {
     ...makeBlock(uniqueName(store, `Bloc ${blocks.length + 1}`), blocks.length % BLOCK_COLORS, tracks),
     beats: model.beats,
+    beatUnit: model.beatUnit,
     swing: model.swing,
     swingUnit: model.swingUnit,
   };
@@ -114,6 +116,18 @@ export function blockSheet(store: Store, blockId: string): void {
       sheet.close();
       action();
     };
+    const metersIn = (unit: Block['beatUnit']) =>
+      METERS.filter((meter) => meter.beatUnit === unit).map((meter) => ({
+        id: meterName(meter),
+        name: meterName(meter),
+      }));
+    const meterHint = h('p', { class: 'hint' });
+    const showMeterHint = (unit: Block['beatUnit']) => {
+      const { tempo } = store.state.project;
+      meterHint.hidden = unit === 4;
+      meterHint.textContent = `Le tempo reste compté à la noire : à ${tempo} BPM, la noire pointée bat à ${Math.round(tempo / 1.5)}.`;
+    };
+    showMeterHint(block.beatUnit);
     return [
       textField('Nom', block.name, 'Couplet, refrain…', (name) =>
         change((current) => ({ ...current, name }), 'block-name'),
@@ -135,22 +149,24 @@ export function blockSheet(store: Store, blockId: string): void {
         ),
       ),
       field(
-        'Temps par mesure',
+        'Mesure',
         select(
-          'Temps par mesure',
+          'Mesure',
           [
-            {
-              name: '',
-              options: [2, 3, 4, 5, 6, 7].map((beats) => ({ id: String(beats), name: `${beats}/4` })),
-            },
+            { name: 'En noires', options: metersIn(4) },
+            { name: 'En croches', options: metersIn(8) },
           ],
-          String(block.beats),
-          (beats) => {
-            change((current) => setBeats(current, Number(beats)));
+          meterName(block),
+          (name) => {
+            const meter = findMeter(name);
+            if (!meter) return;
+            change((current) => setMeter(current, meter));
             store.setUi({ cursorTick: 0, region: null });
+            showMeterHint(meter.beatUnit);
           },
         ),
       ),
+      meterHint,
       slider({
         label: 'Swing',
         value: block.swing,

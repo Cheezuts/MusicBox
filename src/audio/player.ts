@@ -1,5 +1,5 @@
 import { blockHits, songSegments, ticksToSeconds, type Segment } from '../core/schedule.ts';
-import { blockTicks, PPQ } from '../core/time.ts';
+import { barTicks, blockTicks, nextPulse, pulses } from '../core/time.ts';
 import type { DrumId } from '../core/types.ts';
 import type { Store } from '../state/store.ts';
 import { getEngine } from './engine.ts';
@@ -64,9 +64,10 @@ export class Player {
     this.tick = Math.min(ui.cursorTick, blockTicks(this.current.block) - 1);
     this.time = context.currentTime + START_DELAY;
     if (prefs.countIn) {
-      const beat = 60 / project.tempo;
-      for (let i = 0; i < this.current.block.beats; i++) machine.click(this.time + i * beat, i === 0);
-      this.time += this.current.block.beats * beat;
+      const { block } = this.current;
+      for (const pulse of pulses(block))
+        machine.click(this.time + ticksToSeconds(pulse, project.tempo), pulse === 0);
+      this.time += ticksToSeconds(barTicks(block), project.tempo);
     }
     this.endsAt = null;
     this.slices = [];
@@ -208,8 +209,8 @@ export class Player {
         this.strikes.push({ time: timeAt(hit.tick), drum: hit.drum });
       }
       if (this.store.state.prefs.metronome) {
-        const beat = Math.ceil(this.tick / PPQ);
-        if (beat * PPQ < end) machine.click(timeAt(beat * PPQ), beat % block.beats === 0);
+        const pulse = nextPulse(this.tick, block);
+        if (pulse.tick < end) machine.click(timeAt(pulse.tick), pulse.first);
       }
       this.slices.push({
         segmentIndex: this.segmentIndex,

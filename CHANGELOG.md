@@ -9,6 +9,9 @@ et ce projet adhère au [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Ajouté
 - Kit « Acoustique » : vraie batterie enregistrée, trois forces de frappe, prises alternées ; kit par défaut des nouveaux projets
+- Métriques en croches : 5/8, 6/8, 7/8, 9/8 et 12/8, avec métronome, décompte, grille et export MIDI adaptés
+- Trois grooves en croches : ballade 6/8, blues lent 12/8, rock 7/8
+- Partage d'un projet par lien (Menu → Exporter), sans serveur ; les sons importés n'y sont pas inclus
 
 ### Corrigé
 - Reprendre après une pause dans un bloc répété garde la répétition en cours

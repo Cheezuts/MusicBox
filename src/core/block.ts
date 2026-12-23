@@ -1,5 +1,5 @@
 import { drumOrder } from './drums.ts';
-import { barTicks, blockTicks } from './time.ts';
+import { barTicks, blockTicks, type Meter } from './time.ts';
 import type { Block, DrumId, Note, Track } from './types.ts';
 
 export const MAX_BARS = 8;
@@ -31,6 +31,7 @@ export function makeBlock(name: string, color = 0, tracks?: Track[]): Block {
     color,
     bars: 1,
     beats: 4,
+    beatUnit: 4,
     swing: 0,
     swingUnit: 'eighth',
     tracks: tracks ?? [makeTrack('hihat-closed'), makeTrack('snare'), makeTrack('kick')],
@@ -195,12 +196,13 @@ export function extractBar(block: Block, bar: number, name: string): Block {
 }
 
 /** Change la métrique en gardant chaque note à sa place dans sa mesure. */
-export function setBeats(block: Block, beats: number): Block {
+export function setMeter(block: Block, { beats, beatUnit }: Meter): Block {
   const before = barTicks(block);
-  const after = barTicks({ beats });
+  const after = barTicks({ beats, beatUnit });
   return {
     ...block,
     beats,
+    beatUnit,
     tracks: block.tracks.map((track) => ({
       ...track,
       notes: track.notes

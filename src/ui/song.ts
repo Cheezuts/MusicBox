@@ -1,7 +1,7 @@
 import type { Player, Position } from '../audio/player.ts';
 import { MAX_REPEAT } from '../core/project.ts';
 import { segmentsSeconds, songSegments } from '../core/schedule.ts';
-import { blockTicks, formatDuration } from '../core/time.ts';
+import { blockTicks, formatDuration, meterName } from '../core/time.ts';
 import type { SongItem } from '../core/types.ts';
 import type { State, Store } from '../state/store.ts';
 import { button, h, iconButton, toast } from './dom.ts';
@@ -98,7 +98,7 @@ export function createSong(store: Store, player: Player): SongView {
             },
             h('b', {}, block.name),
             preview(block),
-            h('small', {}, `${block.bars} mes. · ${block.beats}/4`),
+            h('small', {}, `${block.bars} mes. · ${meterName(block)}`),
           ),
           iconButton('plus', `Ajouter ${block.name} au morceau`, () => appendToSong(store, block.id)),
           iconButton('copy', `Cloner ${block.name}`, () => duplicateBlock(store, block.id)),
