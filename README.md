@@ -14,7 +14,7 @@
 - **Blocs et morceau** : 1 à 8 mesures, de 2/4 à 7/4 et de 5/8 à 12/8, clonage d'un bloc, d'une mesure ou d'une sélection, réorganisation par glisser-déposer, répétitions.
 - **Sons** : un kit acoustique enregistré (3 forces de frappe, prises alternées) et 5 kits synthétisés, réglages par élément, import de WAV/MP3. Un son se change partout, ou seulement dans un bloc.
 - **Lecture** : boucle, métronome, décompte, tempo au toucher ; écran maintenu allumé.
-- **Projets** : enregistrement automatique sur l'appareil ; export WAV, MIDI et `.musicbox` ; partage par lien, le projet entier tient dans l’adresse et ne passe par aucun serveur.
+- **Projets** : enregistrement automatique sur l'appareil ; export WAV, MIDI (une piste, ou une par élément) et `.musicbox` ; partage par lien, le projet entier tient dans l’adresse et ne passe par aucun serveur.
 - **Installable** et utilisable hors connexion une fois servie en HTTPS.
 
 ## 🚀 Utilisation

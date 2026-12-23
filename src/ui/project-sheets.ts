@@ -90,6 +90,16 @@ export function exportSheet(store: Store): void {
     })
     .catch(() => toast('Partage par lien indisponible sur ce navigateur.'));
 
+  const exportMidi = (split: boolean) => {
+    if (!segments().length) return void toast('Le morceau est vide : ajoutez-y des blocs.');
+    const name = split ? `${title()} - pistes` : title();
+    download(
+      toMidi(segments(), store.state.project.tempo, title(), split),
+      fileName(name, 'mid'),
+      'audio/midi',
+    );
+  };
+
   openSheet('Exporter', () => {
     const wav = button(
       'Audio WAV',
@@ -116,22 +126,18 @@ export function exportSheet(store: Store): void {
         scope,
         (value) => (scope = value),
       ),
+      h('div', { class: 'menu' }, wav),
+      h('h3', {}, 'MIDI pour un logiciel de MAO'),
+      h(
+        'p',
+        { class: 'hint' },
+        'Le MIDI contient les notes, pas le son : dans Reaper ou un autre logiciel, c’est une batterie virtuelle qui les joue.',
+      ),
       h(
         'div',
         { class: 'menu' },
-        wav,
-        button(
-          'MIDI pour un logiciel de MAO',
-          () => {
-            if (!segments().length) return void toast('Le morceau est vide : ajoutez-y des blocs.');
-            download(
-              toMidi(segments(), store.state.project.tempo, title()),
-              fileName(title(), 'mid'),
-              'audio/midi',
-            );
-          },
-          { icon: 'song' },
-        ),
+        button('Toute la batterie sur une piste', () => exportMidi(false), { icon: 'drum' }),
+        button('Une piste par élément', () => exportMidi(true), { icon: 'song' }),
       ),
       h('h3', {}, 'Projet modifiable'),
       h(

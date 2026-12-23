@@ -264,6 +264,43 @@ test('le MIDI est bien formé', () => {
   assert.ok(Buffer.from(sixEight).includes(Buffer.from([0xff, 0x58, 4, 6, 3, 36, 8])), 'signature 6/8');
 });
 
+test('le MIDI séparé a une piste nommée par élément joué, avec les mêmes frappes', () => {
+  const segments = songSegments(demoProject());
+  const read = (bytes: Uint8Array) => {
+    const file = Buffer.from(bytes);
+    const tracks: Buffer[] = [];
+    let at = 14;
+    while (at < file.length) {
+      assert.equal(file.toString('latin1', at, at + 4), 'MTrk');
+      const length = file.readUInt32BE(at + 4);
+      tracks.push(file.subarray(at + 8, at + 8 + length));
+      at += 8 + length;
+    }
+    assert.equal(at, file.length);
+    assert.equal(file.readUInt16BE(10), tracks.length);
+    return { format: file.readUInt16BE(8), tracks };
+  };
+  const strikes = (track: Buffer) => track.filter((byte, i) => byte === 0x99 && track[i + 1] < 0x80).length;
+  const whole = read(toMidi(segments, 120, 'Test'));
+  const split = read(toMidi(segments, 120, 'Test', true));
+  assert.deepEqual([whole.format, whole.tracks.length, split.format], [0, 1, 1]);
+  const played = DRUMS.filter(({ id }) =>
+    segments.some(({ block }) => blockHits(block).some((hit) => hit.drum === id)),
+  );
+  assert.equal(split.tracks.length, played.length + 1);
+  const [timing, ...drums] = split.tracks;
+  assert.equal(strikes(timing), 0);
+  played.forEach((drum, i) => {
+    assert.ok(drums[i].includes(Buffer.from(drum.name)));
+    const pitches = [...drums[i]].filter((_, at) => drums[i][at - 1] === 0x99);
+    assert.deepEqual([...new Set(pitches)], [drum.midi]);
+  });
+  assert.equal(
+    drums.reduce((sum, track) => sum + strikes(track), 0),
+    strikes(whole.tracks[0]),
+  );
+});
+
 test('le WAV a un en-tête cohérent', () => {
   const buffer = toWav([new Float32Array([0, 1, -2]), new Float32Array(3)], 44100);
   const view = new DataView(buffer);
